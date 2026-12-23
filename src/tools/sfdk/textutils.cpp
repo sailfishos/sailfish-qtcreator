@@ -141,6 +141,19 @@ bool isConnectedToTerminal()
     return isConnectedToTerminal;
 }
 
+#if defined(Q_OS_WIN)
+void setWindowsConsoleCpUtf8()
+{
+    HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode = 0;
+
+    if (handle != INVALID_HANDLE_VALUE
+            && GetConsoleMode(handle, &mode)) {
+        SetConsoleOutputCP(CP_UTF8);
+    }
+}
+#endif
+
 // QLocale::uiLanguages() does not provide the desired output
 QStringList uiLanguages()
 {

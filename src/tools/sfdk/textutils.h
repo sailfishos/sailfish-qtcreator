@@ -45,6 +45,10 @@ std::unique_ptr<QFile> binaryOut(FILE *out);
 
 bool isConnectedToTerminal();
 
+#if defined(Q_OS_WIN)
+void setWindowsConsoleCpUtf8();
+#endif
+
 QStringList uiLanguages();
 
 class TerminalInfo;

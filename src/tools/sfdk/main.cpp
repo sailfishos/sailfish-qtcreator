@@ -109,10 +109,18 @@ int main(int argc, char **argv)
             "%{message}");
 
 #ifdef Q_OS_WIN
-    // This makes utf-8 output work out of box under mintty. Under native
-    // Windows console one needs to ensure an unicode capable font is used (e.g.
-    // Lucida) and set the codepage using `chcp 65001`.
+    // Use utf-8 as Qt's locale codec because this is the encoding used in
+    // communication with the VMs and devices. This affects locale-dependent
+    // conversions (e.g. fromLocal8Bit/toLocal8Bit).
     QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
+
+    // Under native Windows console (this is also the case of Windows Terminal)
+    // one needs to ensure an unicode capable font is used (seems to be the
+    // default nowadays) and set the right codepage using e.g. `chcp 65001`. Do
+    // the latter automatically here. Note that the effect is global, so allow
+    // to opt out.
+    if (qEnvironmentVariableIsEmpty(Constants::NO_CHCP_ENV_VAR))
+        setWindowsConsoleCpUtf8();
 #endif
 
     Utils::TemporaryDirectory::setMasterTemporaryDirectory(
